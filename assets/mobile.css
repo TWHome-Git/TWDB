@@ -1,0 +1,163 @@
+@media (max-width: 560px) {
+  #etaView .eta-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .eta-sidebar {
+    padding: 8px;
+    max-height: none;
+    overflow-y: visible;
+    position: static;
+  }
+  .eta-cat-group > div {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 4px;
+  }
+  .eta-subcat {
+    padding-left: 0;
+    text-align: center;
+  }
+  .eta-list thead th:nth-child(5),
+  .eta-list .eta-essence {
+    display: none;
+  }
+  .eta-list thead th.eta-rank-head {
+    width: 44px;
+  }
+  .eta-list thead th,
+  .eta-row td {
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .app-shell {
+    width: min(100vw - 18px, 1180px);
+    padding-top: 10px;
+  }
+  .toolbar,
+  .workspace {
+    padding: 12px;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .control-grid {
+    grid-template-columns: 1fr;
+  }
+  .top-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .search-field {
+    grid-column: auto;
+  }
+  .result-band {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 720px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+  .main-panel,
+  .main-panel > *,
+  .workspace,
+  .workspace > * {
+    min-width: 0;
+  }
+  input,
+  select {
+    min-width: 0;
+  }
+}
+@media (max-width: 720px) {
+  .modal {
+    padding: 10px;
+  }
+  .modal-panel {
+    min-width: 0;
+    width: 100%;
+    max-height: min(90vh, 100%);
+  }
+  .modal-head {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .modal-body {
+    padding: 0 12px 12px;
+    overflow: auto;
+  }
+}
+@media (max-width: 720px) {
+  .pop-range-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    border-radius: var(--r-card);
+  }
+  .pop-range-btn {
+    white-space: nowrap;
+    padding: 5px 10px;
+  }
+}
+@media (max-width: 560px) {
+  .theme-toggle {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    height: 40px;
+  }
+  .theme-toggle svg { grid-area: auto; }
+  .theme-toggle-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+}
+@media (max-width: 720px) {
+  .list-pager { gap: 6px; }
+  .list-pager-btn { height: 40px; padding: 0 12px; font-size: 13px; }
+  .list-pager-num { min-width: 30px; height: 30px; padding: 0 6px; }
+}
+@media (max-width: 720px) {
+  body::before {
+    height: 142px;
+    background-size: auto, auto, 1250px auto;
+    background-position: 0 0, 0 0, 68% -110px;
+  }
+  body::after { height: 142px; }
+  .main-panel.is-active { animation-name: panel-fade; }
+  .app-shell { width: calc(100vw - 24px); padding: 10px 0 12px; }
+  .top-tabs {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .site-brand { margin-right: auto; padding: 10px 16px; border-radius: 999px; background: var(--nav-bg); box-shadow: 0 2px 0 rgba(0, 30, 80, 0.28); font-size: 18px; }
+  .theme-toggle { flex: none; width: auto; height: 38px; margin: 0; padding: 0 14px; }
+  .theme-toggle { display: grid; width: 38px; padding: 0; border: 0; background: var(--nav-bg); }
+  .theme-toggle svg { grid-area: 1 / 1; }
+  .theme-toggle-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .page-head { padding: 18px 4px 14px; }
+  .page-title { font-size: 33px; -webkit-text-stroke-width: 6px; }
+  .main-panel { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .toolbar { padding: 14px; background: var(--surface); box-shadow: var(--shadow); }
+  .toolbar .field :is(input, select) { background: var(--well); }
+  :is(.equip-list-wrap) { box-shadow: var(--shadow); }
+  .workspace { padding: 0; }
+  .site-footer { padding-bottom: 8px; }
+}
+@media (max-width: 350px) {
+  .page-title { font-size: 24px; }
+}

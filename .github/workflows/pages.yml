@@ -1,0 +1,89 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "7 0,1,2 * * *"
+    - cron: "37 3,6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.PAGES_ON == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.skip.outputs.skip }}
+    steps:
+      - name: 저장소 받기
+        run: git clone --depth=1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+
+      - name: TWHomeDB main 커밋
+        id: homedb
+        run: echo "sha=$(git ls-remote https://github.com/TWHome-Git/TWHomeDB.git refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: 지난번 배포 확인
+        id: seen
+        uses: actions/cache@v4
+        with:
+          path: .deployed
+          key: homedb-${{ steps.homedb.outputs.sha }}-site-${{ github.sha }}
+
+      - name: 건너뛸지
+        id: skip
+        run: echo "skip=${{ steps.seen.outputs.cache-hit == 'true' && github.event_name == 'schedule' }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.skip.outputs.skip != 'true'
+        with:
+          node-version: 20
+
+      - name: TWHomeDB 받기
+        if: steps.skip.outputs.skip != 'true'
+        run: git clone --no-checkout --single-branch --branch main https://github.com/TWHome-Git/TWHomeDB.git "$RUNNER_TEMP/homedb"
+
+      - name: 집계
+        if: steps.skip.outputs.skip != 'true'
+        env:
+          HOMEDB_DIR: ${{ runner.temp }}/homedb
+          HOMEDB_REF: ${{ steps.homedb.outputs.sha }}
+        run: node tools/build-data.mjs
+
+      - name: 페이지 확인
+        if: steps.skip.outputs.skip != 'true'
+        run: node tools/build-pages.mjs --check
+
+      - name: 배포 묶음
+        if: steps.skip.outputs.skip != 'true'
+        run: |
+          mkdir _site
+          cp -r index.html 404.html .nojekyll favicon.svg eta assets data _site/
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.skip.outputs.skip != 'true'
+        with:
+          path: _site
+
+      - name: 배포 표시
+        if: steps.skip.outputs.skip != 'true'
+        run: mkdir -p .deployed && echo "${{ steps.homedb.outputs.sha }}" > .deployed/sha
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -66,7 +66,7 @@ jobs:
         if: steps.skip.outputs.skip != 'true'
         run: |
           mkdir _site
-          cp -r index.html 404.html .nojekyll favicon.svg eta assets data _site/
+          cp -r index.html 404.html .nojekyll favicon.svg eta calculator info assets data _site/
 
       - uses: actions/upload-pages-artifact@v3
         if: steps.skip.outputs.skip != 'true'

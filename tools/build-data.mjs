@@ -1,12 +1,16 @@
 
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { ETA_DIR, etaPath, loadIndex } from "./eta-store.mjs";
+import { main as buildMoves } from "./build-eta-moves.mjs";
+import { main as buildPopulation } from "./build-eta-population.mjs";
 import { main as buildPeople } from "./build-eta-people.mjs";
 
 const started = Date.now();
 await rm(ETA_DIR, { recursive: true, force: true });
 await mkdir(ETA_DIR, { recursive: true });
 
+await buildMoves();
+await buildPopulation();
 await buildPeople();
 
 const index = await loadIndex();

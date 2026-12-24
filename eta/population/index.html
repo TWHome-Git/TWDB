@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>테일즈위버 에타 인구 통계</title>
+    <meta name="description" content="테일즈위버 에타 인구를 캐릭터별·레벨 구간별로 집계한 그래프입니다. 기간별 증감과 레벨업에 쓰인 라피스 양을 함께 봅니다." />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0a55b5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141d4c" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <script>try { const t = localStorage.getItem("tw-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+    <link rel="preload" href="../../assets/fonts/plex-kr2.css" as="style" />
+    <link rel="stylesheet" href="../../assets/styles.css?v=ee5cb0dd16" />
+    <link rel="stylesheet" href="../../assets/mobile.css?v=ce10505142" media="(max-width: 720px)" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <nav class="top-tabs" aria-label="상단 메뉴">
+        <a class="site-brand" href="../../" data-route>에타 순위</a>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="다크 모드로 바꾸기" title="테마 바꾸기">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+          <span class="theme-toggle-label">다크 모드</span>
+        </button>
+      </nav>
+
+      <div class="page-head" aria-hidden="true"><p id="pageTitle" class="page-title">인구 통계</p></div>
+
+      <section id="etaView" class="main-panel is-active" data-main-panel="eta">
+        <nav class="db-subtabs" aria-label="에타 메뉴">
+          <button class="db-subtab" type="button" data-eta-tab="ranking">에타 순위</button>
+          <button class="db-subtab" type="button" data-eta-tab="watch">성장 추적</button>
+          <button class="db-subtab" type="button" data-eta-tab="newcomers">진입 · 이탈</button>
+          <button class="db-subtab is-active" type="button" data-eta-tab="population">인구 통계</button>
+          <button class="db-subtab" type="button" data-eta-tab="breakthrough">에타 돌파</button>
+          <button class="db-subtab" type="button" data-eta-tab="calc">에타 계산기</button>
+          <button class="db-subtab" type="button" data-eta-tab="info">에타 정보</button>
+        </nav>
+
+        <div data-eta-panel="ranking" hidden>
+        <section class="toolbar" aria-label="에타 순위 검색 조건">
+          <div class="brand-block">
+            <p class="eyebrow">TW DB</p>
+            <h1>에타 순위</h1>
+          </div>
+
+          <div class="control-grid eta-control-grid">
+            <label class="field search-field">
+              <span>검색</span>
+              <input id="etaSearchInput" type="search" placeholder="아이디, 캐릭터" autocomplete="off" />
+            </label>
+            <label class="field">
+              <span>날짜</span>
+              <select id="etaDateSelect" disabled>
+                <option value="">최신</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="result-band" aria-live="polite">
+          <div class="result-meta">
+            <div id="etaServerTabs" class="eta-server-tabs" role="radiogroup" aria-label="서버 선택"></div>
+            <strong id="etaCount">0명</strong>
+            <span id="etaUpdatedDate">갱신일: -</span>
+            <span id="etaLapisUse" class="eta-lapis-use" hidden></span>
+          </div>
+          <label class="eta-compare-field">
+            <span>증감 기준</span>
+            <select id="etaCompareSelect">
+              <option value="1" selected>1일 전</option>
+              <option value="7">1주일 전</option>
+              <option value="30">1달 전</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="workspace eta-workspace">
+          <aside class="eta-sidebar" id="etaSidebar" aria-label="에타 순위 카테고리">
+            <button class="eta-cat is-active" type="button" data-eta-category="전체">전체</button>
+            <div class="eta-divider"></div>
+            <details class="eta-cat-group">
+              <summary>캐릭터</summary>
+              <div id="etaCharacterList"></div>
+            </details>
+          </aside>
+
+          <div class="equip-list-wrap eta-list-wrap">
+            <table class="equip-list eta-list" aria-label="에타 순위 목록">
+              <thead id="etaRankingHead">
+                <tr>
+                  <th class="eta-rank-head eta-sort-head is-sorted" data-eta-sort="rank" title="레벨·정수 순. 한 번 더 누르면 반대 순">순위</th>
+                  <th>캐릭터</th>
+                  <th>아이디</th>
+                  <th class="eta-sort-head" data-eta-sort="level" title="에타 레벨이 높은 순. 한 번 더 누르면 낮은 순">에타레벨</th>
+                  <th class="eta-sort-head" data-eta-sort="essence" title="보유 정수가 많은 순. 레벨과 상관없이 정수만 비교. 한 번 더 누르면 적은 순">정수</th>
+                  <th class="eta-sort-head" data-eta-sort="gain" title="증감 기준일 이후 얻은 경험의 정수. 레벨업에 쓴 양도 포함. 한 번 더 누르면 적은 순">획득 정수</th>
+                </tr>
+              </thead>
+              <tbody id="etaRankingBody"></tbody>
+            </table>
+          </div>
+        </section>
+        </div>
+
+        <div data-eta-panel="watch" hidden>
+        <section class="toolbar pop-toolbar" aria-label="성장 추적 조건">
+          <div class="brand-block">
+            <p class="eyebrow">TW DB</p>
+            <h1>성장 추적</h1>
+          </div>
+
+          <div class="pop-controls">
+            <div class="pop-range-field">
+              <span>기간</span>
+              <div id="etaWatchRangeButtons" class="pop-range-buttons" role="group" aria-label="기간 선택"></div>
+              <div class="pop-custom-range">
+                <input id="etaWatchFrom" type="date" aria-label="시작 날짜 (기준일)" />
+                <span class="pop-range-dash" aria-hidden="true">~</span>
+                <input id="etaWatchTo" type="date" aria-label="끝 날짜 (보는 날)" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="result-band" aria-live="polite">
+          <div class="result-meta">
+            <div id="etaWatchServerTabs" class="eta-server-tabs" role="radiogroup" aria-label="서버 선택"></div>
+            <strong id="etaWatchCount">0명</strong>
+            <span id="etaWatchRange" class="eta-watch-range"></span>
+          </div>
+          <button id="etaWatchCsv" class="ghost-button eta-watch-csv" type="button" disabled>엑셀(CSV) 내려받기</button>
+        </section>
+
+        <section class="workspace eta-watch-workspace">
+          <p class="eta-watch-note">
+            아이디를 직접 넣어 두면 그 사람들만 모아 두 날짜 사이의 에타 레벨 · 정수 변동을 한 표로 보고 엑셀(CSV)로 내려받습니다.
+            목록은 이 브라우저에만 서버별로 저장되고 어디로도 보내지 않습니다. 순위에 없는 아이디는 넣지 않습니다.
+          </p>
+          <div class="eta-watch-inputs">
+            <div class="eta-watch-fields">
+              <label class="eta-watch-one">
+                <span>아이디 하나씩 찾아 넣기 <small>Enter 넣기</small></span>
+                <input id="etaWatchSearch" type="search" placeholder="아이디" autocomplete="off" />
+              </label>
+              <div class="eta-watch-paste">
+                <label for="etaWatchPaste">아이디 여러 개 넣기 <small>줄바꿈 · 탭 · 공백으로 나눔 (엑셀 한 열 그대로) · Enter 넣기, Shift+Enter 줄바꿈</small></label>
+                <textarea id="etaWatchPaste" rows="3" placeholder="아이디1 아이디2&#10;아이디3" autocomplete="off" spellcheck="false"></textarea>
+              </div>
+            </div>
+            <button id="etaWatchAdd" class="ghost-button eta-watch-add" type="button">넣기</button>
+          </div>
+          <p id="etaWatchMsg" class="eta-watch-msg" role="status" hidden></p>
+          <div class="eta-watch-bar">
+            <p id="etaWatchSummary" class="eta-watch-summary"></p>
+            <button id="etaWatchClear" class="ghost-button" type="button">목록 전부 비우기</button>
+          </div>
+          <div class="equip-list-wrap eta-watch-wrap">
+            <table class="equip-list eta-watch-list" aria-label="성장 추적 변동 표">
+              <thead id="etaWatchHead">
+                <tr>
+                  <th class="eta-sort-head" data-watch-sort="list" title="넣은 순">#</th>
+                  <th class="eta-sort-head" data-watch-sort="id" title="아이디 순">아이디</th>
+                  <th>캐릭터</th>
+                  <th class="eta-sort-head" data-watch-sort="level" title="에타 레벨이 높은 순. 한 번 더 누르면 낮은 순">에타 레벨</th>
+                  <th class="eta-sort-head" data-watch-sort="essence" title="보유 정수가 많은 순. 한 번 더 누르면 적은 순">보유 정수</th>
+                  <th class="eta-sort-head" data-watch-sort="gain" title="기준일 이후 얻은 경험의 정수. 레벨업에 쓴 양도 포함 (순위표의 획득 정수와 같은 값)">획득 정수</th>
+                  <th class="eta-sort-head" data-watch-sort="rank" title="그 서버 전체 순위 (레벨 · 정수 순)">전체 순위</th>
+                  <th aria-label="빼기"></th>
+                </tr>
+              </thead>
+              <tbody id="etaWatchBody"></tbody>
+            </table>
+          </div>
+        </section>
+        </div>
+
+        <div data-eta-panel="newcomers" hidden>
+        <section class="toolbar" aria-label="진입 이탈 조건">
+          <div class="brand-block">
+            <p class="eyebrow">TW DB</p>
+            <h1>진입 · 이탈</h1>
+          </div>
+
+          <div class="control-grid eta-newcomer-control-grid">
+            <label class="field">
+              <span>기준 날짜</span>
+              <select id="etaNewDateSelect" disabled>
+                <option value="">최신</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>아이디 기록 검색</span>
+              <input id="etaMoveSearch" type="search" placeholder="아이디를 입력하세요" autocomplete="off" />
+            </label>
+          </div>
+        </section>
+
+        <section class="result-band" aria-live="polite">
+          <div class="result-meta">
+            <div id="etaNewServerTabs" class="eta-server-tabs" role="radiogroup" aria-label="서버 선택"></div>
+            <span id="etaNewRange">비교 기간: -</span>
+          </div>
+        </section>
+
+        <section class="workspace eta-newcomer-workspace">
+          <p class="eta-newcomer-note">
+            기준 날짜의 에타 순위를 그 전날과 비교해, 진입한 아이디와 이탈한 아이디를 보여줍니다.
+          </p>
+          <div id="etaMoveResult" class="eta-move-result" hidden></div>
+          <div id="etaNewGroups" class="eta-newcomer-groups"></div>
+        </section>
+        </div>
+
+        <div data-eta-panel="population">
+        <section class="toolbar pop-toolbar" aria-label="에타 인구 통계 조건">
+          <div class="brand-block">
+            <p class="eyebrow">TW DB</p>
+            <h1>에타 인구 통계</h1>
+          </div>
+
+          <div class="pop-controls">
+            <div class="pop-range-field">
+              <span>기간</span>
+              <div id="popRangeButtons" class="pop-range-buttons" role="group" aria-label="기간 선택"></div>
+              <div class="pop-custom-range">
+                <input id="popFromDate" type="date" aria-label="시작 날짜" />
+                <span class="pop-range-dash" aria-hidden="true">~</span>
+                <input id="popToDate" type="date" aria-label="종료 날짜" />
+              </div>
+            </div>
+
+            <div class="pop-range-field">
+              <span>에타 레벨</span>
+              <div id="popBandButtons" class="pop-range-buttons" role="group" aria-label="레벨 구간 선택"></div>
+            </div>
+
+            <div class="pop-range-field">
+              <span>세로 기준</span>
+              <div id="popModeButtons" class="pop-range-buttons" role="group" aria-label="세로 기준 선택"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="result-band" aria-live="polite">
+          <div class="result-meta">
+            <div id="popServerTabs" class="eta-server-tabs" role="radiogroup" aria-label="서버 선택"></div>
+            <strong id="popTotal">0명</strong>
+            <span id="popRangeLabel">-</span>
+            <span id="popLapisUse" class="eta-lapis-use" hidden></span>
+          </div>
+        </section>
+
+        <section id="popGuide" class="workspace pop-workspace eta-guide">
+          <nav class="soul-tabs soul-nav" aria-label="인구 통계로 이동">
+            <button class="pop-range-btn is-active" type="button" data-jump="pop-chart">인원 추이</button>
+            <button class="pop-range-btn" type="button" data-jump="pop-chars">캐릭터별 인원</button>
+          </nav>
+          <section class="soul-section" data-jump-section="pop-chart">
+            <h3 class="guide-h">인원 추이</h3>
+            <div class="pop-chart-wrap">
+              <div id="popChart" class="pop-chart"></div>
+              <div id="popEmpty" class="empty-state pop-empty" hidden>
+                <strong>표시할 데이터가 없습니다</strong>
+                <span>기간을 넓히거나 레벨 구간 · 캐릭터를 선택해주세요.</span>
+              </div>
+            </div>
+          </section>
+          <section class="soul-section" data-jump-section="pop-chars">
+            <div class="pop-legend-head">
+              <h3 class="guide-h">캐릭터별 인원</h3>
+              <span id="popLegendTotal" class="pop-legend-total"></span>
+              <div class="pop-legend-actions">
+                <button id="popSelectAll" class="sim-btn" type="button">전체 선택</button>
+                <button id="popSelectNone" class="sim-btn" type="button">전체 해제</button>
+              </div>
+            </div>
+            <div id="popLegend" class="pop-legend"></div>
+          </section>
+        </section>
+        </div>
+
+        <div data-eta-panel="breakthrough" hidden>
+        <section class="toolbar pop-toolbar" aria-label="에타 돌파 조건">
+          <div class="brand-block">
+            <p class="eyebrow">TW DB</p>
+            <h1>에타 돌파</h1>
+          </div>
+
+          <div class="pop-controls">
+            <div class="pop-range-field">
+              <span>기간</span>
+              <div id="brkRangeButtons" class="pop-range-buttons" role="group" aria-label="기간 선택"></div>
+              <div class="pop-custom-range">
+                <input id="brkFromDate" type="date" aria-label="시작 날짜" />
+                <span class="pop-range-dash" aria-hidden="true">~</span>
+                <input id="brkToDate" type="date" aria-label="종료 날짜" />
+              </div>
+              <label class="brk-search-field">
+                <span>검색</span>
+                <input id="brkSearch" class="brk-search" type="search" placeholder="아이디" autocomplete="off" aria-label="아이디 검색" />
+              </label>
+            </div>
+
+            <div class="pop-range-field">
+              <span>구간</span>
+              <div id="brkLevelButtons" class="pop-range-buttons" role="group" aria-label="돌파 구간 선택"></div>
+            </div>
+
+            <div class="pop-range-field">
+              <span>캐릭터</span>
+              <div id="brkCodeButtons" class="pop-range-buttons pop-lapis-chars" role="group" aria-label="캐릭터 선택"></div>
+            </div>
+
+          </div>
+        </section>
+
+        <section class="result-band" aria-live="polite">
+          <div class="result-meta">
+            <div id="brkServerTabs" class="eta-server-tabs" role="radiogroup" aria-label="서버 선택"></div>
+            <strong id="brkTotal">0명</strong>
+            <span id="brkRangeLabel">-</span>
+            <span id="brkLapis" class="eta-lapis-use" hidden></span>
+          </div>
+        </section>
+
+        <section id="brkGuide" class="workspace pop-workspace brk-workspace eta-guide">
+          <nav id="brkJump" class="soul-tabs soul-nav" aria-label="캐릭터로 이동" hidden></nav>
+          <div id="brkBody" class="brk-body"></div>
+        </section>
+        </div>
+
+        <div data-eta-panel="calc" hidden>
+        <section class="toolbar" aria-label="에타 계산기">
+          <div class="brand-block">
+            <p class="eyebrow">TW DB</p>
+            <h1>에타 계산기</h1>
+          </div>
+        </section>
+        <section class="addon-content">
+          <div class="ok-body eta-calc-body">
+            <div class="calc-layout">
+              <div class="calc-side">
+                <section class="calc-step">
+                  <p class="calc-step-head"><span class="calc-step-no">1</span>에타 레벨</p>
+                  <div class="eqc-path">
+                    <label class="field ok-field"><span>현재 에타 레벨</span><input id="etaCalcFrom" class="calc-input" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="1" value="1" /></label>
+                    <span class="eqc-path-arrow" aria-hidden="true">→</span>
+                    <label class="field ok-field"><span>목표 에타 레벨</span><input id="etaCalcTo" class="calc-input" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="100" value="100" /></label>
+                  </div>
+                  <div class="eta-calc-quick">
+                    <span>목표 바로 고르기</span>
+                    <div id="etaCalcQuick" class="calc-chips"></div>
+                  </div>
+                </section>
+
+                <section class="calc-step">
+                  <p class="calc-step-head"><span class="calc-step-no">2</span>획득처 <em>고른 곳에서 하루에 받는 재료로 날짜를 셉니다</em></p>
+                  <div id="etaCalcSourceList" class="calc-chips"></div>
+                </section>
+              </div>
+
+              <div id="etaCalcResult" class="ok-result calc-result" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <div data-eta-panel="info" hidden>
+        <section class="toolbar" aria-label="에타 정보">
+          <div class="brand-block">
+            <p class="eyebrow">TW DB</p>
+            <h1>에타 정보</h1>
+          </div>
+        </section>
+          <section class="addon-content">
+            <div id="etaInfoBody" class="guide-body eta-info-guide">
+              <nav class="soul-tabs soul-nav" aria-label="에타 정보로 이동">
+                <button class="pop-range-btn is-active" type="button" data-jump="eta-sum">구간 별 필요 재료</button>
+                <button class="pop-range-btn" type="button" data-jump="eta-lv">단계별 필요 재료</button>
+              </nav>
+              <section class="soul-section" data-jump-section="eta-sum">
+                <h3 class="guide-h">구간 별 필요 재료</h3>
+                <div class="eta-info-table-wrap">
+                  <table id="etaSummaryTable" class="eta-info-table" aria-label="구간 별 필요 재료"></table>
+                </div>
+              </section>
+              <section class="soul-section" data-jump-section="eta-lv">
+                <h3 class="guide-h">단계별 필요 재료</h3>
+                <div class="eta-info-table-wrap">
+                  <table id="etaLevelTable" class="eta-info-table" aria-label="단계별 필요 재료"></table>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p>넥슨코리아와 무관한 팬 사이트입니다. 이미지 저작권은 넥슨코리아에 있으며, 요청 시 즉시 내립니다.</p>
+        <p lang="en">A fan site, not affiliated with NEXON Korea. Game images belong to NEXON Korea and are removed on request.</p>
+        <p>순위 자료: 넥슨 에타 랭킹을 매일 모은 공개 저장소 <a class="site-footer-link" href="https://github.com/TWHome-Git/TWHomeDB" target="_blank" rel="noopener">TWHomeDB</a></p>
+      </footer>
+    </main>
+
+    <div id="etaHistoryModal" class="modal" hidden>
+      <div class="modal-backdrop" data-eta-history-close></div>
+      <div class="modal-panel eta-history-panel" role="dialog" aria-modal="true" aria-labelledby="etaHistoryTitle">
+        <div class="modal-head">
+          <h2 id="etaHistoryTitle"></h2>
+          <button class="modal-close" type="button" data-eta-history-close aria-label="닫기">✕</button>
+        </div>
+        <p id="etaHistoryNote" class="modal-note"></p>
+        <div id="etaHistoryBody" class="modal-body eta-history-body"></div>
+      </div>
+    </div>
+
+    <script src="../../assets/app.js?v=27b587f58d" type="module"></script>
+  </body>
+</html>

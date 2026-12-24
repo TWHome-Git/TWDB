@@ -1,6 +1,5 @@
 
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,10 +10,6 @@ export const ETA_DIR = process.env.ETA_OUT_DIR || fileURLToPath(new URL("../data
 export const etaPath = (...parts) => join(ETA_DIR, ...parts);
 
 const stripBom = (text) => (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
-
-export async function readEtaJson(path) {
-  return JSON.parse(stripBom(await readFile(path, "utf8")));
-}
 
 function gitShow(spec) {
   if (!HOMEDB_DIR) throw new Error("HOMEDB_DIR (TWHomeDB 체크아웃 폴더) 가 없습니다");

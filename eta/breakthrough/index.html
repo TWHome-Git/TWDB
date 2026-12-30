@@ -11,7 +11,7 @@
     <meta name="color-scheme" content="light dark" />
     <script>try { const t = localStorage.getItem("tw-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
     <link rel="preload" href="../../assets/fonts/plex-kr2.css" as="style" />
-    <link rel="stylesheet" href="../../assets/styles.css?v=ee5cb0dd16" />
+    <link rel="stylesheet" href="../../assets/styles.css?v=177d4eb944" />
     <link rel="stylesheet" href="../../assets/mobile.css?v=ce10505142" media="(max-width: 720px)" />
   </head>
   <body>
@@ -24,6 +24,11 @@
           <span class="theme-toggle-label">다크 모드</span>
         </button>
       </nav>
+
+      <div id="scriptStatus" class="script-status" hidden>
+        <span id="scriptStatusDot" class="script-status-dot"></span>
+        <span id="scriptStatusText">확인 중…</span>
+      </div>
 
       <div class="page-head" aria-hidden="true"><p id="pageTitle" class="page-title">에타 돌파</p></div>
 
@@ -397,11 +402,6 @@
         </div>
       </section>
 
-      <footer class="site-footer">
-        <p>넥슨코리아와 무관한 팬 사이트입니다. 이미지 저작권은 넥슨코리아에 있으며, 요청 시 즉시 내립니다.</p>
-        <p lang="en">A fan site, not affiliated with NEXON Korea. Game images belong to NEXON Korea and are removed on request.</p>
-        <p>순위 자료: 넥슨 에타 랭킹을 매일 모은 공개 저장소 <a class="site-footer-link" href="https://github.com/TWHome-Git/TWHomeDB" target="_blank" rel="noopener">TWHomeDB</a></p>
-      </footer>
     </main>
 
     <div id="etaHistoryModal" class="modal" hidden>
@@ -416,6 +416,6 @@
       </div>
     </div>
 
-    <script src="../../assets/app.js?v=27b587f58d" type="module"></script>
+    <script src="../../assets/app.js?v=4dd2de4ffb" type="module"></script>
   </body>
 </html>

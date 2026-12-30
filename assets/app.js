@@ -3675,3 +3675,37 @@ wireEtaWatch();
 wireEtaAutoRefresh();
 swipeRowsScan();
 activateEtaTab(etaBootKey);
+
+(async function checkScriptStatus() {
+  const el = document.getElementById("scriptStatus");
+  const dot = document.getElementById("scriptStatusDot");
+  const text = document.getElementById("scriptStatusText");
+  if (!el) return;
+  try {
+    const res = await fetch("https://api.github.com/repos/TWHome-Git/TWHomeDB/actions/runs?per_page=1", { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const run = data.workflow_runs?.[0];
+    if (!run) throw new Error("no runs");
+    const name = run.name || "";
+    const status = run.status;
+    const conclusion = run.conclusion;
+    const updatedAt = run.updated_at ? new Date(run.updated_at) : null;
+    const timeStr = updatedAt ? updatedAt.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "";
+    el.hidden = false;
+    if (status === "completed" && conclusion === "success") {
+      dot.className = "script-status-dot is-ok";
+      text.textContent = `${name} 정상 완료 (${timeStr})`;
+    } else if (status === "in_progress" || status === "queued") {
+      dot.className = "script-status-dot is-warn";
+      text.textContent = `${name} 실행 중… (${timeStr})`;
+    } else {
+      dot.className = "script-status-dot is-error";
+      text.textContent = `${name} ${conclusion || status} (${timeStr})`;
+    }
+  } catch {
+    el.hidden = false;
+    dot.className = "script-status-dot is-error";
+    text.textContent = "액션 상태 확인 실패";
+  }
+})();

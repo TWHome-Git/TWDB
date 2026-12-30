@@ -11,7 +11,7 @@
     <meta name="color-scheme" content="light dark" />
     <script>try { const t = localStorage.getItem("tw-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
     <link rel="preload" href="./assets/fonts/plex-kr2.css" as="style" />
-    <link rel="stylesheet" href="./assets/styles.css?v=177d4eb944" />
+    <link rel="stylesheet" href="./assets/styles.css?v=c13c27125d" />
     <link rel="stylesheet" href="./assets/mobile.css?v=ce10505142" media="(max-width: 720px)" />
   </head>
   <body>
@@ -25,12 +25,9 @@
         </button>
       </nav>
 
-      <div id="scriptStatus" class="script-status" hidden>
-        <span id="scriptStatusDot" class="script-status-dot"></span>
-        <span id="scriptStatusText">확인 중…</span>
+      <div class="page-head">
+        <p id="scriptStatus" class="page-status"><span id="scriptStatusDot" class="script-status-dot"></span> <span id="scriptStatusText">확인 중…</span></p>
       </div>
-
-      <div class="page-head" aria-hidden="true"><p id="pageTitle" class="page-title">에타 순위</p></div>
 
       <section id="etaView" class="main-panel is-active" data-main-panel="eta">
         <nav class="db-subtabs" aria-label="에타 메뉴">
@@ -416,6 +413,6 @@
       </div>
     </div>
 
-    <script src="./assets/app.js?v=4dd2de4ffb" type="module"></script>
+    <script src="./assets/app.js?v=00fc6e94ae" type="module"></script>
   </body>
 </html>

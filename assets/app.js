@@ -3695,17 +3695,17 @@ activateEtaTab(etaBootKey);
     el.hidden = false;
     if (status === "completed" && conclusion === "success") {
       dot.className = "script-status-dot is-ok";
-      text.textContent = `${name} 정상 완료 (${timeStr})`;
+      text.textContent = `자동 업데이트 완료 (${timeStr})`;
     } else if (status === "in_progress" || status === "queued") {
       dot.className = "script-status-dot is-warn";
-      text.textContent = `${name} 실행 중… (${timeStr})`;
+      text.textContent = `자동 업데이트 실행 중… (${timeStr})`;
     } else {
       dot.className = "script-status-dot is-error";
-      text.textContent = `${name} ${conclusion || status} (${timeStr})`;
+      text.textContent = `자동 업데이트 실패 (${timeStr})`;
     }
   } catch {
     el.hidden = false;
     dot.className = "script-status-dot is-error";
-    text.textContent = "액션 상태 확인 실패";
+    text.textContent = "자동 업데이트 확인 실패";
   }
 })();

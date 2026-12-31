@@ -3691,7 +3691,7 @@ activateEtaTab(etaBootKey);
     const status = run.status;
     const conclusion = run.conclusion;
     const updatedAt = run.updated_at ? new Date(run.updated_at) : null;
-    const timeStr = updatedAt ? updatedAt.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }) : "";
+    const timeStr = updatedAt ? updatedAt.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
     el.hidden = false;
     if (status === "completed" && conclusion === "success") {
       dot.className = "script-status-dot is-ok";
